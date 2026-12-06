@@ -2515,7 +2515,21 @@ pub fn rustdesk_interval(i: Interval) -> ThrottledInterval {
     ThrottledInterval::new(i)
 }
 
+/// Pird (KurdKanal): built-in server and app name, applied before any custom client config.
+const PIRD_APP_NAME: &str = "Pird";
+const PIRD_SERVER: &str = "141.227.133.126";
+const PIRD_KEY: &str = "ZZ+crN1RHjjBuD+6mks8GknRxf+vriN4PbO+dQEtoNw=";
+
+pub fn apply_pird_preset() {
+    *config::APP_NAME.write().unwrap() = PIRD_APP_NAME.to_owned();
+    let mut o = config::OVERWRITE_SETTINGS.write().unwrap();
+    o.insert("custom-rendezvous-server".to_owned(), PIRD_SERVER.to_owned());
+    o.insert("relay-server".to_owned(), PIRD_SERVER.to_owned());
+    o.insert("key".to_owned(), PIRD_KEY.to_owned());
+}
+
 pub fn load_custom_client() {
+    apply_pird_preset();
     #[cfg(debug_assertions)]
     if let Ok(data) = std::fs::read_to_string("./custom.txt") {
         read_custom_client(data.trim());
