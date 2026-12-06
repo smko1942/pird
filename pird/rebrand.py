@@ -195,6 +195,24 @@ edit("src/lang.rs", [(
     "    let m = match lang.as_str() {",
 )])
 
+# 8. Pird design for the anti-scam warning dialog (Android)
+sp = path("flutter/lib/mobile/pages/server_page.dart")
+with open(sp, encoding="utf-8") as f:
+    src = f.read()
+with open(path("pird/scam_dialog.dart"), encoding="utf-8") as f:
+    new_build = f.read()
+start = src.find("  @override\n  Widget build(BuildContext context) {\n", src.find("class ScamWarningDialogState"))
+end = src.find("\nclass ServerInfo extends StatelessWidget")
+if "Pird design: brand header" in src:
+    pass
+elif start < 0 or end < 0 or start > end:
+    problems.append("server_page.dart: scam dialog not found")
+else:
+    src = src[:start] + new_build + src[end:]
+    with open(sp, "w", encoding="utf-8") as f:
+        f.write(src)
+    print("edited flutter/lib/mobile/pages/server_page.dart (scam dialog)")
+
 if problems:
     print("\nNOT APPLIED (check upstream changes):")
     for p in problems:
