@@ -1,0 +1,23 @@
+name: Pird rebrand
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  rebrand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply Pird branding
+        run: python3 pird/rebrand.py
+      - name: Commit
+        run: |
+          git config user.name "Pird bot"
+          git config user.email "pird-bot@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "Nothing to change" && exit 0
+          git commit -m "Pird: KurdKanal branding (logo, icons, names, links, developer credit)"
+          git push
