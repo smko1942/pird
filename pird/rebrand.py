@@ -33,7 +33,7 @@ def edit(p, pairs, regex=False):
         if regex:
             s, n = re.subn(old, new, s)
         else:
-            if new in s and old not in s:
+            if new in s:
                 continue  # already applied
             n = s.count(old)
             s = s.replace(old, new)
@@ -94,6 +94,15 @@ edit("flutter/windows/runner/Runner.rc", [
     (r'VALUE "LegalCopyright", "[^"]*"', f'VALUE "LegalCopyright", "© KurdKanal - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
     (r'VALUE "OriginalFilename", "rustdesk.exe"', f'VALUE "OriginalFilename", "{APP}.exe"'),
 ], regex=True)
+edit("libs/portable/Cargo.toml", [
+    (r'description = "RustDesk Remote Desktop"', f'description = "{APP} Remote Desktop"'),
+    (r'LegalCopyright = "[^"]*"', f'LegalCopyright = "© KurdKanal - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
+    (r'ProductName = "RustDesk"', f'ProductName = "{APP}"'),
+    (r'OriginalFilename = "rustdesk.exe"', f'OriginalFilename = "{APP}.exe"'),
+    (r'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{APP} Remote Desktop"'),
+    (r'CompanyName = "[^"]*"', 'CompanyName = "KurdKanal"'),
+], regex=True)
+edit("src/auth_2fa.rs", [('const ISSUER: &str = "RustDesk";', f'const ISSUER: &str = "{APP}";')])
 edit("flutter/windows/runner/main.cpp", [('std::wstring app_name = L"RustDesk";', f'std::wstring app_name = L"{APP}";')])
 
 # 5. Flutter UI: title, links, about pages with developer credit
