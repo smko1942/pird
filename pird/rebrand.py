@@ -227,6 +227,12 @@ edit("src/platform/windows.rs", [
      "        copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,\n        rename_exe = rename_exe_cmd(&src_exe, &path)?,\n        import_config = get_import_config(&exe),\n"),
 ])
 
+# 11. Pird colours for the desktop status/install card (was pink)
+edit("flutter/lib/desktop/pages/desktop_home_page.dart", [
+    ("                  Color.fromARGB(255, 226, 66, 188),\n                  Color.fromARGB(255, 244, 114, 124),\n",
+     "                  Color(0xff1450E0),\n                  Color(0xff05B4C8),\n"),
+])
+
 if problems:
     print("\nNOT APPLIED (check upstream changes):")
     for p in problems:
