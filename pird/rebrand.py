@@ -1,0 +1,146 @@
+#!/usr/bin/env python3
+"""Pird (KurdKanal) branding for this RustDesk fork.
+
+Run from the repository root:  python3 pird/rebrand.py
+It copies the Pird icons from pird/brand-assets.zip over the original ones and
+replaces user-visible RustDesk names and links. It is safe to run more than once.
+The AGPL-3.0 license text and the original copyright notice are kept, as the license requires.
+"""
+import os
+import re
+import sys
+import zipfile
+
+ROOT = os.getcwd()
+APP = "Pird"
+DEVELOPER = "Simko Amin Sardashti"
+SITE = "https://kurdch.tv"
+SOURCE = "https://github.com/smko1942/pird"
+ANDROID_ID = "com.kurdkanal.pird"
+problems = []
+
+
+def path(p):
+    return os.path.join(ROOT, p)
+
+
+def edit(p, pairs, regex=False):
+    full = path(p)
+    with open(full, encoding="utf-8") as f:
+        s = f.read()
+    orig = s
+    for old, new in pairs:
+        if regex:
+            s, n = re.subn(old, new, s)
+        else:
+            if new in s and old not in s:
+                continue  # already applied
+            n = s.count(old)
+            s = s.replace(old, new)
+        if n == 0 and not regex:
+            problems.append(f"{p}: not found: {old[:70]!r}")
+    if s != orig:
+        with open(full, "w", encoding="utf-8") as f:
+            f.write(s)
+        print("edited", p)
+
+
+# 1. Icons and logos
+with zipfile.ZipFile(path("pird/brand-assets.zip")) as z:
+    for name in z.namelist():
+        if name.endswith("/"):
+            continue
+        os.makedirs(os.path.dirname(path(name)) or ROOT, exist_ok=True)
+        with open(path(name), "wb") as f:
+            f.write(z.read(name))
+        print("icon", name)
+
+# 2. Core: hide "Powered by" and help cards that link to the original project
+edit("src/common.rs", [(
+    '    o.insert("key".to_owned(), PIRD_KEY.to_owned());\n}',
+    '    o.insert("key".to_owned(), PIRD_KEY.to_owned());\n'
+    '    drop(o);\n'
+    '    let mut b = config::BUILTIN_SETTINGS.write().unwrap();\n'
+    '    b.insert("hide-powered-by-me".to_owned(), "Y".to_owned());\n'
+    '    b.insert("hide-help-cards".to_owned(), "Y".to_owned());\n}',
+)])
+
+# 3. Android: name, package id, notifications, icon background
+edit("flutter/android/app/src/main/AndroidManifest.xml", [
+    ('android:label="RustDesk Input"', f'android:label="{APP} Input"'),
+    ('android:label="RustDesk"', f'android:label="{APP}"'),
+])
+edit("flutter/android/app/src/main/res/values/strings.xml", [(r"RustDesk", APP)], regex=True)
+edit("flutter/android/app/build.gradle", [
+    ('applicationId "com.carriez.flutter_hbb"', f'applicationId "{ANDROID_ID}"'),
+])
+for colors in ["flutter/android/app/src/main/res/values/colors.xml",
+               "flutter/android/app/src/main/res/values/ic_launcher_background.xml"]:
+    if os.path.exists(path(colors)):
+        edit(colors, [(r'(<color name="ic_launcher_background">)[^<]*(</color>)', r"\g<1>#1450E0\g<2>")], regex=True)
+kt = "flutter/android/app/src/main/kotlin/com/carriez/flutter_hbb/"
+edit(kt + "MainService.kt", [
+    ('const val DEFAULT_NOTIFY_TITLE = "RustDesk"', f'const val DEFAULT_NOTIFY_TITLE = "{APP}"'),
+    ('val channelName = "RustDesk Service"', f'val channelName = "{APP} Service"'),
+    ('description = "RustDesk Service Channel"', f'description = "{APP} Service Channel"'),
+])
+edit(kt + "BootReceiver.kt", [('"RustDesk is Open"', f'"{APP} is Open"')])
+
+# 4. Windows: file properties shown in Task Manager and Explorer
+edit("flutter/windows/runner/Runner.rc", [
+    (r'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "KurdKanal"'),
+    (r'VALUE "FileDescription", "[^"]*"', f'VALUE "FileDescription", "{APP} Remote Desktop"'),
+    (r'VALUE "ProductName", "[^"]*"', f'VALUE "ProductName", "{APP}"'),
+    (r'VALUE "LegalCopyright", "[^"]*"', f'VALUE "LegalCopyright", "© KurdKanal - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
+    (r'VALUE "OriginalFilename", "rustdesk.exe"', f'VALUE "OriginalFilename", "{APP}.exe"'),
+], regex=True)
+edit("flutter/windows/runner/main.cpp", [('std::wstring app_name = L"RustDesk";', f'std::wstring app_name = L"{APP}";')])
+
+# 5. Flutter UI: title, links, about pages with developer credit
+edit("flutter/lib/desktop/widgets/tabbar_widget.dart", [(
+    r'child: const Text\(\s*"RustDesk",',
+    'child: Text(\n                              bind.mainGetAppNameSync(),',
+)], regex=True)
+for root, _, files in os.walk(path("flutter/lib")):
+    for fn in files:
+        if fn.endswith(".dart"):
+            rel = os.path.relpath(os.path.join(root, fn), ROOT)
+            edit(rel, [
+                (r"https://rustdesk\.com[^'\"\s)]*", SITE),
+                (r"Text\('rustdesk\.com'", "Text('kurdch.tv'"),
+            ], regex=True)
+
+edit("flutter/lib/desktop/pages/desktop_setting_page.dart", [(
+    "'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\\n$license'",
+    f"'{APP} - KurdKanal\\nDeveloper: {DEVELOPER}\\nSource code: {SOURCE}\\n\\n"
+    "Includes open-source code, Copyright © Purslane Tech Pte. Ltd., licensed under AGPL-3.0\\n$license'",
+)])
+edit("flutter/lib/mobile/pages/settings_page.dart", [
+    ("            SettingsTile(\n                title: Text(translate(\"Build Date\")),",
+     "            SettingsTile(\n"
+     "                title: Text('Developer'),\n"
+     "                value: Padding(\n"
+     "                  padding: EdgeInsets.symmetric(vertical: 8),\n"
+     f"                  child: Text('{DEVELOPER} - KurdKanal'),\n"
+     "                ),\n"
+     "                leading: Icon(Icons.person)),\n"
+     "            SettingsTile(\n"
+     f"                onPressed: (context) => launchUrlString('{SOURCE}'),\n"
+     "                title: Text('Source code (AGPL-3.0)'),\n"
+     "                value: Padding(\n"
+     "                  padding: EdgeInsets.symmetric(vertical: 8),\n"
+     "                  child: Text('Includes open-source code, Copyright © Purslane Tech Pte. Ltd.'),\n"
+     "                ),\n"
+     "                leading: Icon(Icons.code)),\n"
+     "            SettingsTile(\n                title: Text(translate(\"Build Date\")),"),
+    ("        Text('Version: $version'),\n",
+     "        Text('Version: $version'),\n"
+     f"        Text('Developer: {DEVELOPER}'),\n"),
+])
+
+if problems:
+    print("\nNOT APPLIED (check upstream changes):")
+    for p in problems:
+        print("  -", p)
+    sys.exit(1)
+print("\nPird branding applied.")
