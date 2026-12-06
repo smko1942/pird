@@ -2526,6 +2526,10 @@ pub fn apply_pird_preset() {
     o.insert("custom-rendezvous-server".to_owned(), PIRD_SERVER.to_owned());
     o.insert("relay-server".to_owned(), PIRD_SERVER.to_owned());
     o.insert("key".to_owned(), PIRD_KEY.to_owned());
+    drop(o);
+    let mut b = config::BUILTIN_SETTINGS.write().unwrap();
+    b.insert("hide-powered-by-me".to_owned(), "Y".to_owned());
+    b.insert("hide-help-cards".to_owned(), "Y".to_owned());
 }
 
 pub fn load_custom_client() {

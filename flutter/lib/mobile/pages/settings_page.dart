@@ -38,7 +38,7 @@ class SettingsPage extends StatefulWidget implements PageShape {
   State<SettingsPage> createState() => _SettingsState();
 }
 
-const url = 'https://rustdesk.com/';
+const url = 'https://kurdch.tv';
 
 enum KeepScreenOn {
   never,
@@ -1066,12 +1066,27 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                 title: Text('${translate('Version')}: $version'),
                 value: Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('rustdesk.com',
+                  child: Text('kurdch.tv',
                       style: TextStyle(
                         decoration: TextDecoration.underline,
                       )),
                 ),
                 leading: Icon(Icons.info)),
+            SettingsTile(
+                title: Text('Developer'),
+                value: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Simko Amin Sardashti - KurdKanal'),
+                ),
+                leading: Icon(Icons.person)),
+            SettingsTile(
+                onPressed: (context) => launchUrlString('https://github.com/smko1942/pird'),
+                title: Text('Source code (AGPL-3.0)'),
+                value: Padding(
+                  padding: EdgeInsets.symmetric(vertical: 8),
+                  child: Text('Includes open-source code, Copyright © Purslane Tech Pte. Ltd.'),
+                ),
+                leading: Icon(Icons.code)),
             SettingsTile(
                 title: Text(translate("Build Date")),
                 value: Padding(
@@ -1099,7 +1114,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
             SettingsTile(
               title: Text(translate("Privacy Statement")),
               onPressed: (context) =>
-                  launchUrlString('https://rustdesk.com/privacy.html'),
+                  launchUrlString('https://kurdch.tv'),
               leading: Icon(Icons.privacy_tip),
             )
           ],
@@ -1210,14 +1225,15 @@ void showAbout(OverlayDialogManager dialogManager) {
       title: Text(translate('About RustDesk')),
       content: Wrap(direction: Axis.vertical, spacing: 12, children: [
         Text('Version: $version'),
+        Text('Developer: Simko Amin Sardashti'),
         InkWell(
             onTap: () async {
-              const url = 'https://rustdesk.com/';
+              const url = 'https://kurdch.tv';
               await launchUrl(Uri.parse(url));
             },
             child: Padding(
               padding: EdgeInsets.symmetric(vertical: 8),
-              child: Text('rustdesk.com',
+              child: Text('kurdch.tv',
                   style: TextStyle(
                     decoration: TextDecoration.underline,
                   )),
