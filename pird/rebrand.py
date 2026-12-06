@@ -213,6 +213,12 @@ else:
         f.write(src)
     print("edited flutter/lib/mobile/pages/server_page.dart (scam dialog)")
 
+# 9. Keep the Windows "Install" card visible even with help cards hidden
+edit("flutter/lib/desktop/pages/desktop_home_page.dart", [(
+    "        content != 'install_daemon_tip') {",
+    "        content != 'install_daemon_tip' &&\n        content != 'install_tip') {",
+)])
+
 if problems:
     print("\nNOT APPLIED (check upstream changes):")
     for p in problems:
