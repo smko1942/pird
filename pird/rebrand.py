@@ -219,6 +219,14 @@ edit("flutter/lib/desktop/pages/desktop_home_page.dart", [(
     "        content != 'install_daemon_tip' &&\n        content != 'install_tip') {",
 )])
 
+# 10. Windows fresh install: rename the copied rustdesk.exe to Pird.exe (the upgrade path already does this)
+edit("src/platform/windows.rs", [
+    ('md \\"{path}\\"\n{copy_exe}\nreg add {subkey} /f\n',
+     'md \\"{path}\\"\n{copy_exe}\n{rename_exe}\nreg add {subkey} /f\n'),
+    ("        copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,\n        import_config = get_import_config(&exe),\n",
+     "        copy_exe = copy_exe_cmd(&src_exe, &exe, &path)?,\n        rename_exe = rename_exe_cmd(&src_exe, &path)?,\n        import_config = get_import_config(&exe),\n"),
+])
+
 if problems:
     print("\nNOT APPLIED (check upstream changes):")
     for p in problems:
