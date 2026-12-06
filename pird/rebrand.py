@@ -181,6 +181,20 @@ edit("src/lang.rs", [
      '        if lang == "ku" {\n            lang = "ckb".to_owned();\n        }\n'),
 ])
 
+# 7. Only English, Kurdish and Persian in the app
+edit("src/ui_interface.rs", [(
+    "        .filter(|a| !hide_cjk || !crate::lang::is_cjk_lang(a.0))\n",
+    "        .filter(|a| !hide_cjk || !crate::lang::is_cjk_lang(a.0))\n"
+    "        .filter(|a| [\"en\", \"ckb\", \"fa\"].contains(&a.0))\n",
+)])
+edit("src/lang.rs", [(
+    "        cjk_ui_unavailable(),\n    );\n    let m = match lang.as_str() {",
+    "        cjk_ui_unavailable(),\n    );\n"
+    "    // Pird ships only English, Kurdish (Sorani) and Persian.\n"
+    "    let lang = if [\"ckb\", \"fa\"].contains(&lang.as_str()) { lang } else { \"en\".to_owned() };\n"
+    "    let m = match lang.as_str() {",
+)])
+
 if problems:
     print("\nNOT APPLIED (check upstream changes):")
     for p in problems:
