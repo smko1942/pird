@@ -214,6 +214,8 @@ pub fn translate_locale(name: String, locale: &str) -> String {
         locale,
         cjk_ui_unavailable(),
     );
+    // Pird ships only English, Kurdish (Sorani) and Persian.
+    let lang = if ["ckb", "fa"].contains(&lang.as_str()) { lang } else { "en".to_owned() };
     let m = match lang.as_str() {
         "fr" => fr::T.deref(),
         "zh-cn" => cn::T.deref(),
