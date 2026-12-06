@@ -27,7 +27,7 @@ windows = { version = "0.61", features = [
 native-windows-gui = {version = "1.0", default-features = false, features = ["animation-timer", "image-decoder"]}
 
 [package.metadata.winres]
-LegalCopyright = "© KurdKanal - Simko Amin Sardashti. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"
+LegalCopyright = "© KurdChannel - Simko Amin Sardashti. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"
 ProductName = "Pird"
 OriginalFilename = "Pird.exe"
 FileDescription = "Pird Remote Desktop"

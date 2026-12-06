@@ -1076,7 +1076,7 @@ class _SettingsState extends State<SettingsPage> with WidgetsBindingObserver {
                 title: Text('Developer'),
                 value: Padding(
                   padding: EdgeInsets.symmetric(vertical: 8),
-                  child: Text('Simko Amin Sardashti - KurdKanal'),
+                  child: Text('Simko Amin Sardashti - KurdChannel'),
                 ),
                 leading: Icon(Icons.person)),
             SettingsTile(

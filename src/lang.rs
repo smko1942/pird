@@ -54,9 +54,11 @@ mod ge;
 mod fi;
 mod ml;
 mod gl;
+mod ckb;
 
 pub const LANGS: &[(&str, &str)] = &[
     ("en", "English"),
+    ("ckb", "کوردی"),
     ("it", "Italiano"),
     ("fr", "Français"),
     ("de", "Deutsch"),
@@ -188,6 +190,10 @@ fn resolve_lang(saved_lang: &str, locale: &str, cjk_fallback: bool) -> String {
         if lang == "no" || lang == "nn" {
             lang = "nb".to_owned();
         }
+        // Kurdish: Windows reports ku-Arab-IQ, Android ckb_IQ; both use the Sorani table.
+        if lang == "ku" {
+            lang = "ckb".to_owned();
+        }
     }
     if cjk_fallback && is_cjk_lang(&lang) {
         "en".to_owned()
@@ -238,6 +244,7 @@ pub fn translate_locale(name: String, locale: &str) -> String {
         "kz" => kz::T.deref(),
         "uk" => uk::T.deref(),
         "fa" => fa::T.deref(),
+        "ckb" => ckb::T.deref(),
         "fi" => fi::T.deref(),
         "ca" => ca::T.deref(),
         "el" => el::T.deref(),
