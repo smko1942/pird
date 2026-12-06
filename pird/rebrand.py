@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Pird (KurdKanal) branding for this RustDesk fork.
+"""Pird (KurdChannel) branding for this RustDesk fork.
 
 Run from the repository root:  python3 pird/rebrand.py
 It copies the Pird icons from pird/brand-assets.zip over the original ones and
@@ -16,7 +16,8 @@ APP = "Pird"
 DEVELOPER = "Simko Amin Sardashti"
 SITE = "https://kurdch.tv"
 SOURCE = "https://github.com/smko1942/pird"
-ANDROID_ID = "com.kurdkanal.pird"
+ANDROID_ID = "com.kurdchannel.pird"
+BRAND = "KurdChannel"
 problems = []
 
 
@@ -44,6 +45,26 @@ def edit(p, pairs, regex=False):
             f.write(s)
         print("edited", p)
 
+
+
+# 0. Migration from the first branding (KurdKanal -> KurdChannel, new Android id)
+SKIP_DIRS = {".git", "pird", "target", "build", "node_modules"}
+for root, dirs, files in os.walk(ROOT):
+    dirs[:] = [d for d in dirs if d not in SKIP_DIRS]
+    for fn in files:
+        if not fn.endswith((".rs", ".dart", ".kt", ".xml", ".gradle", ".rc", ".cpp", ".toml", ".py", ".json")):
+            continue
+        full = os.path.join(root, fn)
+        try:
+            with open(full, encoding="utf-8") as f:
+                s0 = f.read()
+        except (UnicodeDecodeError, OSError):
+            continue
+        s1 = s0.replace("com.kurdkanal.pird", ANDROID_ID).replace("KurdKanal", BRAND)
+        if s1 != s0:
+            with open(full, "w", encoding="utf-8") as f:
+                f.write(s1)
+            print("migrated", os.path.relpath(full, ROOT))
 
 # 1. Icons and logos
 with zipfile.ZipFile(path("pird/brand-assets.zip")) as z:
@@ -88,19 +109,19 @@ edit(kt + "BootReceiver.kt", [('"RustDesk is Open"', f'"{APP} is Open"')])
 
 # 4. Windows: file properties shown in Task Manager and Explorer
 edit("flutter/windows/runner/Runner.rc", [
-    (r'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "KurdKanal"'),
+    (r'VALUE "CompanyName", "[^"]*"', 'VALUE "CompanyName", "KurdChannel"'),
     (r'VALUE "FileDescription", "[^"]*"', f'VALUE "FileDescription", "{APP} Remote Desktop"'),
     (r'VALUE "ProductName", "[^"]*"', f'VALUE "ProductName", "{APP}"'),
-    (r'VALUE "LegalCopyright", "[^"]*"', f'VALUE "LegalCopyright", "© KurdKanal - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
+    (r'VALUE "LegalCopyright", "[^"]*"', f'VALUE "LegalCopyright", "© KurdChannel - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
     (r'VALUE "OriginalFilename", "rustdesk.exe"', f'VALUE "OriginalFilename", "{APP}.exe"'),
 ], regex=True)
 edit("libs/portable/Cargo.toml", [
     (r'description = "RustDesk Remote Desktop"', f'description = "{APP} Remote Desktop"'),
-    (r'LegalCopyright = "[^"]*"', f'LegalCopyright = "© KurdKanal - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
+    (r'LegalCopyright = "[^"]*"', f'LegalCopyright = "© KurdChannel - {DEVELOPER}. Portions © Purslane Tech Pte. Ltd. (AGPL-3.0)"'),
     (r'ProductName = "RustDesk"', f'ProductName = "{APP}"'),
     (r'OriginalFilename = "rustdesk.exe"', f'OriginalFilename = "{APP}.exe"'),
     (r'FileDescription = "RustDesk Remote Desktop"', f'FileDescription = "{APP} Remote Desktop"'),
-    (r'CompanyName = "[^"]*"', 'CompanyName = "KurdKanal"'),
+    (r'CompanyName = "[^"]*"', 'CompanyName = "KurdChannel"'),
 ], regex=True)
 edit("src/auth_2fa.rs", [('const ISSUER: &str = "RustDesk";', f'const ISSUER: &str = "{APP}";')])
 edit("flutter/windows/runner/main.cpp", [('std::wstring app_name = L"RustDesk";', f'std::wstring app_name = L"{APP}";')])
@@ -121,7 +142,7 @@ for root, _, files in os.walk(path("flutter/lib")):
 
 edit("flutter/lib/desktop/pages/desktop_setting_page.dart", [(
     "'Copyright © ${DateTime.now().toString().substring(0, 4)} Purslane Tech Pte. Ltd.\\n$license'",
-    f"'{APP} - KurdKanal\\nDeveloper: {DEVELOPER}\\nSource code: {SOURCE}\\n\\n"
+    f"'{APP} - KurdChannel\\nDeveloper: {DEVELOPER}\\nSource code: {SOURCE}\\n\\n"
     "Includes open-source code, Copyright © Purslane Tech Pte. Ltd., licensed under AGPL-3.0\\n$license'",
 )])
 edit("flutter/lib/mobile/pages/settings_page.dart", [
@@ -130,7 +151,7 @@ edit("flutter/lib/mobile/pages/settings_page.dart", [
      "                title: Text('Developer'),\n"
      "                value: Padding(\n"
      "                  padding: EdgeInsets.symmetric(vertical: 8),\n"
-     f"                  child: Text('{DEVELOPER} - KurdKanal'),\n"
+     f"                  child: Text('{DEVELOPER} - KurdChannel'),\n"
      "                ),\n"
      "                leading: Icon(Icons.person)),\n"
      "            SettingsTile(\n"
@@ -145,6 +166,19 @@ edit("flutter/lib/mobile/pages/settings_page.dart", [
     ("        Text('Version: $version'),\n",
      "        Text('Version: $version'),\n"
      f"        Text('Developer: {DEVELOPER}'),\n"),
+])
+
+# 6. Kurdish (Sorani) language
+import shutil
+shutil.copyfile(path("pird/ckb.rs"), path("src/lang/ckb.rs"))
+edit("src/lang.rs", [
+    ("mod gl;\n", "mod gl;\nmod ckb;\n"),
+    ('    ("en", "English"),\n', '    ("en", "English"),\n    ("ckb", "کوردی"),\n'),
+    ('        "fa" => fa::T.deref(),\n', '        "fa" => fa::T.deref(),\n        "ckb" => ckb::T.deref(),\n'),
+    ('        if lang == "no" || lang == "nn" {\n            lang = "nb".to_owned();\n        }\n',
+     '        if lang == "no" || lang == "nn" {\n            lang = "nb".to_owned();\n        }\n'
+     '        // Kurdish: Windows reports ku-Arab-IQ, Android ckb_IQ; both use the Sorani table.\n'
+     '        if lang == "ku" {\n            lang = "ckb".to_owned();\n        }\n'),
 ])
 
 if problems:
