@@ -1075,7 +1075,15 @@ jobs:
 
       - name: Install build runtime
         run: |
-          brew install llvm create-dmg
+          if [[ "${{ matrix.job.arch }}" == "x86_64" ]]; then
+            # Homebrew no longer supplies LLVM bottles on Intel. Use Xcode libclang for bindgen.
+            clang_lib="$(xcode-select -p)/Toolchains/XcodeDefault.xctoolchain/usr/lib"
+            test -f "$clang_lib/libclang.dylib"
+            echo "LIBCLANG_PATH=$clang_lib" >> "$GITHUB_ENV"
+            brew install create-dmg
+          else
+            brew install llvm create-dmg
+          fi
           # pkg-config is handled in a separate step, because it may be already installed by `macos-latest`(14.7.1) runner
           if command -v pkg-config &>/dev/null; then
               echo "pkg-config is already installed"
@@ -2840,7 +2848,7 @@ jobs:
           - {
               arch: armv7,
               target: armv7-unknown-linux-gnueabihf,
-              on: ubuntu-22.04-arm,
+              on: ubuntu-22.04,
               distro: ubuntu18.04-rustdesk,
               deb_arch: armhf,
               sciter_arch: arm32,
